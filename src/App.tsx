@@ -7,6 +7,7 @@ import type { Bos } from "@battalionos/app-api";
 import dayjs, { type Dayjs } from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { events, FIELDS, fitImported, ICS_MAP, keepDefinition, makeStore, REMINDER_FIELD, seedIfEmpty, valuesOf } from "./calendar";
+import { agentActions } from "./agentActions";
 import {
   CalendarHeader, CalendarView, MiniMonth, formatLocal, icons, occurrences, parseLocal, spanOf, step, useClock, viewRange,
   type AnyRecord, type Occurrence, type ViewKind,
@@ -92,6 +93,10 @@ function Calendar({ bos, settings, onSettings, fixedNow }: { bos: Bos | undefine
   const toasts = useToasts();
   const dialogN = useRef(0);
   const { hour12 } = settings;
+
+  // CAL-AGENT-1: an agent's events.add / list / update / delete, through the OS (it asked the person for every write). They write
+  // through this same store and reload the view, so the open calendar shows the change at once.
+  useEffect(() => (bos ? bos.onAction(agentActions(store, () => void reload())) : undefined), [bos, store, reload]);
 
   // Keep the hash in step, so a reload (or a link) opens the same place.
   useEffect(() => {
