@@ -34,7 +34,7 @@ export function MonthView({ date, today, now, occs, weekStart, hour12, maxLanes,
           </div>
         ))}
       </div>
-      <div className="cv-month-body" style={{ gridTemplateRows: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
+      <div className="cv-month-body" style={{ gridTemplateRows: `repeat(${weeks.length}, minmax(min-content, 1fr))` }}>
         {weeks.map((week) => (
           <WeekRow key={week[0]!.valueOf()} week={week} month={date.month()} today={today} now={now} occs={occs} hour12={hour12} maxLanes={maxLanes} selectedKey={selectedKey} onDay={onDay} onMore={onMore} onOpen={onOpen} />
         ))}
