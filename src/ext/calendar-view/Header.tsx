@@ -33,14 +33,25 @@ function rangeText(view: ViewKind, date: Dayjs, weekStart: number): string {
   return `${from.format("MMM D, YYYY")} – ${to.format("MMM D, YYYY")}`;
 }
 
+/** Whether the shown period (the month, week or day itself, not a month grid's spill-over days) holds today. */
+export function showsToday(view: ViewKind, date: Dayjs, today: Dayjs, weekStart = 0): boolean {
+  if (view === "day") return date.isSame(today, "day");
+  if (view === "week") {
+    const { from, to } = viewRange("week", date, weekStart);
+    return !today.isBefore(from) && today.isBefore(to);
+  }
+  return date.isSame(today, "month");
+}
+
 export function CalendarHeader({ date, today, view, views = ["month", "week", "day", "agenda"], weekStart = 0, onDate, onStep, onView, addLabel, onAdd, extra }: HeaderProps) {
   const titleId = useId();
+  const onToday = showsToday(view, date, today, weekStart);
   return (
     <header className="cv-header" aria-labelledby={titleId}>
       <div className="cv-head-main">
-        <button type="button" className="cv-datetile" onClick={() => onDate(today)} title={`Today, ${today.format("dddd, MMMM D")}`} aria-label={`Today, ${today.format("dddd, MMMM D")}`}>
-          <span className="cv-datetile-m">{today.format("MMM").toUpperCase()}</span>
-          <span className="cv-datetile-d">{today.date()}</span>
+        <button type="button" className={"cv-datetile" + (onToday ? " cv-datetile-today" : "")} onClick={() => onDate(today)} title={`Go to today, ${today.format("dddd, MMMM D")}`} aria-label={`Showing ${date.format("dddd, MMMM D")}. Go to today, ${today.format("dddd, MMMM D")}`}>
+          <span className="cv-datetile-m">{date.format("MMM").toUpperCase()}</span>
+          <span className="cv-datetile-d">{date.date()}</span>
         </button>
         <div className="cv-head-text">
           <div className="cv-head-titleline">
@@ -54,7 +65,7 @@ export function CalendarHeader({ date, today, view, views = ["month", "week", "d
         {extra}
         <div className="cv-btngroup" role="group" aria-label="Navigate">
           <button type="button" className="cv-btn cv-btn-icon" onClick={() => onStep(-1)} aria-label={`Previous ${view === "agenda" ? "month" : view}`}><ArrowLeft /></button>
-          <button type="button" className="cv-btn" onClick={() => onDate(today)}>Today</button>
+          <button type="button" className={"cv-btn" + (onToday ? " cv-btn-on" : "")} aria-pressed={onToday} onClick={() => onDate(today)}>Today</button>
           <button type="button" className="cv-btn cv-btn-icon" onClick={() => onStep(1)} aria-label={`Next ${view === "agenda" ? "month" : view}`}><ArrowRight /></button>
         </div>
         <ViewPicker view={view} views={views} onView={onView} />

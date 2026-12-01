@@ -128,6 +128,8 @@
 .cv-btn-ghost:hover { background: var(--cv-bg-hover); }
 .cv-btngroup { display: inline-flex; border: 1px solid var(--cv-border-strong); border-radius: var(--cv-radius); box-shadow: var(--cv-shadow-xs); overflow: hidden; background: var(--cv-bg); }
 .cv-btngroup .cv-btn { border: 0; border-radius: 0; box-shadow: none; height: 34px; }
+.cv-btngroup .cv-btn.cv-btn-on { background: var(--cv-bg-subtle); color: var(--cv-fg); }
+.cv-datetile-today .cv-datetile-d { color: var(--cv-brand); }
 .cv-btngroup .cv-btn + .cv-btn { border-left: 1px solid var(--cv-border-strong); }
 .cv-btn-icon { width: 38px; padding: 0; }
 .cv-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--cv-radius); background: transparent; color: var(--cv-fg-4); cursor: pointer; }

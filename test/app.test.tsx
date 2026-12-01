@@ -159,3 +159,35 @@ describe("calendar app", () => {
     expect($(".cv-head-sub")!.textContent).toBe("Nov 29, 2026 – Dec 5, 2026");
   });
 });
+
+describe("CAL-2: prev / next leave today", () => {
+  const tile = () => $(".cv-datetile")!.textContent;
+  const todayBtn = () => byText(".cv-btngroup .cv-btn", "Today")!;
+  it("the date tile, title and Today button follow the shown period in month, week and day", async () => {
+    await open("#now=2026-12-01T10:00&view=month");
+    expect(tile()).toBe("DEC1");
+    expect(todayBtn().getAttribute("aria-pressed")).toBe("true");
+    await click($('[aria-label="Next month"]'));
+    expect($(".cv-head-title")!.textContent).toBe("January 2027");
+    expect(tile()).toBe("JAN1");
+    expect(todayBtn().getAttribute("aria-pressed")).toBe("false");
+    await click($('[aria-label="Next month"]'));
+    expect($(".cv-head-title")!.textContent).toBe("February 2027");
+    await click($('[aria-label="Previous month"]'));
+    await click($('[aria-label="Previous month"]'));
+    expect(todayBtn().getAttribute("aria-pressed")).toBe("true");
+    for (const [v, n] of [["week", "Next week"], ["day", "Next day"]] as const) {
+      await click(todayBtn());
+      await act(async () => void document.body.dispatchEvent(new KeyboardEvent("keydown", { key: v[0], bubbles: true })));
+      await settle();
+      expect(todayBtn().getAttribute("aria-pressed")).toBe("true");
+      await click($(`[aria-label="${n}"]`));
+      await click($(`[aria-label="${n}"]`));
+      expect(todayBtn().getAttribute("aria-pressed")).toBe("false");
+      expect(tile()).not.toBe("DEC1");
+      expect($(".cv-head-sub")!.textContent).not.toContain("Dec 1,");
+    }
+    await click($(".cv-datetile"));
+    expect(tile()).toBe("DEC1");
+  });
+});
