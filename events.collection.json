@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "slug": "events",
+  "label": "Events",
+  "labelSingular": "Event",
+  "titleField": "title",
+  "fields": [
+    { "name": "title", "type": "text", "label": "Title", "required": true, "maxLength": 160, "placeholder": "Add title" },
+    { "name": "allDay", "type": "boolean", "label": "All day" },
+    { "name": "start", "type": "datetime", "label": "Starts", "required": true },
+    { "name": "end", "type": "datetime", "label": "Ends", "hint": "For an all-day event: its last day." },
+    { "name": "rrule", "type": "repeat", "label": "Repeat" },
+    { "name": "color", "type": "swatch", "label": "Color", "options": [
+      { "value": "brand", "label": "Violet" }, { "value": "blue", "label": "Blue" }, { "value": "indigo", "label": "Indigo" },
+      { "value": "purple", "label": "Purple" }, { "value": "pink", "label": "Pink" }, { "value": "orange", "label": "Orange" },
+      { "value": "yellow", "label": "Yellow" }, { "value": "green", "label": "Green" }, { "value": "gray", "label": "Gray" } ] },
+    { "name": "reminder", "type": "select", "label": "Reminder", "options": [
+      { "value": "0", "label": "At the start" }, { "value": "5", "label": "5 minutes before" }, { "value": "10", "label": "10 minutes before" },
+      { "value": "15", "label": "15 minutes before" }, { "value": "30", "label": "30 minutes before" }, { "value": "60", "label": "1 hour before" },
+      { "value": "1440", "label": "1 day before" } ] },
+    { "name": "location", "type": "text", "label": "Location", "maxLength": 200 },
+    { "name": "notes", "type": "multiline", "label": "Notes", "rows": 3, "maxLength": 4000 }
+  ]
+}
