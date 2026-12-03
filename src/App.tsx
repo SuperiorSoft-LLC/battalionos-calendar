@@ -20,10 +20,10 @@ import { Modal, Popover, Toasts, useToasts } from "./ui/overlays";
 const VIEWS: readonly ViewKind[] = ["month", "week", "day", "agenda"];
 
 /** View, date and (for tests and screenshots) a fixed clock, from the page's hash: #view=week&date=2026-12-01&now=2026-12-01T09:05 */
-function readHash(): { view?: ViewKind; date?: Dayjs; now?: Dayjs } {
+function readHash(): { view?: ViewKind; date?: Dayjs; now?: Dayjs; demo: boolean } {
   const q = new URLSearchParams(typeof location === "undefined" ? "" : location.hash.slice(1));
   const view = q.get("view") as ViewKind | null;
-  return { view: view && VIEWS.includes(view) ? view : undefined, date: parseLocal(q.get("date")) ?? undefined, now: parseLocal(q.get("now")) ?? undefined };
+  return { view: view && VIEWS.includes(view) ? view : undefined, date: parseLocal(q.get("date")) ?? undefined, now: parseLocal(q.get("now")) ?? undefined, demo: import.meta.env.DEV && q.get("demo") === "1" };
 }
 
 export interface Settings {
@@ -44,12 +44,14 @@ export function App({ bos }: { bos: Bos | undefined }) {
   const [failed, setFailed] = useState<string>();
   const [settings, setSettings] = useState<Settings>({ hour12: defaultHour12() });
   const fixedNow = useMemo(() => readHash().now, []);
+  // A fresh install starts empty. The sample month is only for a dev build with #demo=1 (never in the shipped dist).
+  const demo = useMemo(() => readHash().demo, []);
 
   useEffect(() => {
     let live = true;
     (async () => {
       if (bos?.backend === "os") await keepDefinition((c, a) => bos.call(c, a));
-      await seedIfEmpty(store, fixedNow);
+      if (demo) await seedIfEmpty(store, fixedNow);
       const saved = await bos?.store.get<Partial<Settings>>(SETTINGS_KEY).catch(() => undefined);
       if (!live) return;
       if (saved && typeof saved.hour12 === "boolean") setSettings((s) => ({ ...s, hour12: saved.hour12! }));
@@ -58,7 +60,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
     return () => {
       live = false;
     };
-  }, [bos, store, fixedNow]);
+  }, [bos, store, fixedNow, demo]);
 
   const changeSettings = useCallback(
     (s: Settings) => {
@@ -295,6 +297,19 @@ function Calendar({ bos, settings, onSettings, fixedNow }: { bos: Bos | undefine
         <p className="cal-banner" role="alert">
           {error} <button type="button" className="cv-btn" onClick={() => void reload()}>Try again</button>
         </p>
+      )}
+      {status === "ready" && records.length === 0 && (
+        <div className="cal-empty" role="status">
+          <icons.CalendarIcon size={28} />
+          <div className="cal-empty-text">
+            <strong>No events yet</strong>
+            <span>Add your first event, or bring in a calendar you already have.</span>
+          </div>
+          <div className="cal-empty-actions">
+            <button type="button" className="cv-btn cv-btn-primary" onClick={addNow}><icons.Plus size={18} /> New event</button>
+            <button type="button" className="cv-btn" onClick={() => void importIcs()}><icons.Upload size={18} /> Import .ics</button>
+          </div>
+        </div>
       )}
       <CalendarView
         records={records as AnyRecord[]}

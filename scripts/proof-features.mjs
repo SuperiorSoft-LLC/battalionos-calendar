@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import fs from "node:fs";
 const exe = process.env.LOCALAPPDATA + "/ms-playwright/chromium-1243/chrome-win64/chrome.exe";
 const out = "C:/Users/antho/infantry-proof/cal-1/features"; fs.mkdirSync(out, { recursive: true });
-const URL = (v) => `http://127.0.0.1:5191/#view=${v}&date=2026-12-01&now=2026-12-01T09:05`;
+const URL = (v) => `http://127.0.0.1:5191/#view=${v}&date=2026-12-01&now=2026-12-01T09:05&demo=1`; // demo=1 loads the sample month: run against `pnpm dev` (a shipped build ignores it)
 const b = await chromium.launch({ executablePath: exe, headless: true });
 const log = [];
 async function fresh(v, vp = { width: 1128, height: 912 }, scheme = "light") {

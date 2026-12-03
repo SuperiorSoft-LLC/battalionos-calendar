@@ -40,8 +40,8 @@ const type = async (input: HTMLInputElement, value: string) => {
   });
 };
 
-async function open(hash: string) {
-  location.hash = hash;
+async function open(hash: string, demo = true) {
+  location.hash = demo ? hash + "&demo=1" : hash;
   el = document.createElement("div");
   document.body.appendChild(el);
   root = createRoot(el);
@@ -60,6 +60,21 @@ afterEach(() => {
 });
 
 describe("calendar app", () => {
+  it("a fresh install starts empty: no sample events, an empty state with New event and Import .ics", async () => {
+    await open("#view=month&date=2026-12-01&now=2026-12-01T09:05", false);
+    expect($$(".cv-chip").length).toBe(0);
+    const empty = $(".cal-empty");
+    expect(empty?.textContent).toContain("No events yet");
+    expect(byText(".cal-empty button", "New event")).toBeTruthy();
+    expect(byText(".cal-empty button", "Import .ics")).toBeTruthy();
+    // closed and opened again: the first launch must not have seeded anything
+    act(() => root!.unmount());
+    el!.remove();
+    await open("#view=month&date=2026-12-01&now=2026-12-01T09:05", false);
+    expect($$(".cv-chip").length).toBe(0);
+    expect($(".cal-empty")).toBeTruthy();
+  });
+
   it("seeds a lived-in month: 15+ events of every kind", () => {
     const s = sampleEvents();
     expect(s.length).toBeGreaterThanOrEqual(15);

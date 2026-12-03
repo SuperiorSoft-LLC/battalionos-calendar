@@ -120,3 +120,10 @@ body { background: var(--cv-bg); color: var(--cv-fg); font-family: var(--cv-font
   .cal-scrim { padding: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .cal-scrim, .cal-modal, .cal-popover, .cal-toast, .cal-spinner { animation: none; } }
+
+/* CAL-LAUNCH-1: the empty first-launch state */
+.cal-empty { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 12px 16px 0; padding: 14px 16px; border: 1px solid var(--cv-border); border-radius: 12px; background: var(--cv-surface, transparent); color: var(--cv-fg-3); font: 14px/20px var(--cv-font); }
+.cal-empty-text { display: flex; flex-direction: column; flex: 1 1 220px; min-width: 0; }
+.cal-empty-text strong { color: var(--cv-fg, inherit); font-weight: 600; }
+.cal-empty-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 640px) { .cal-empty { margin: 8px; } .cal-empty-actions { width: 100%; } .cal-empty-actions .cv-btn { flex: 1; justify-content: center; } }
