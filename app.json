@@ -2,7 +2,7 @@
   "manifest": 1,
   "id": "battalion-calendar",
   "name": "Calendar",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "publisher": "SuperiorSoft LLC",
   "license": "Apache-2.0",
   "icon": "icon.png",
@@ -16,5 +16,6 @@
     "events.update": { "title": "Change events", "write": true, "description": "{updates: [{id, values}]}: values are merged into each event" },
     "events.delete": { "title": "Delete events", "write": true, "description": "{ids: [id]}" }
   },
+  "fileTypes": [{ "label": "Calendar file", "extensions": ["ics"], "mime": ["text/calendar"] }],
   "permissions": ["files.read", "files.write", "files.user", "notifications"]
 }

@@ -1,7 +1,7 @@
 {
   "name": "battalion-calendar",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "license": "Apache-2.0",
   "description": "A calendar app on @battalion/crud as it is (vendored), with a generic calendar grid and the missing pieces in src/ext.",

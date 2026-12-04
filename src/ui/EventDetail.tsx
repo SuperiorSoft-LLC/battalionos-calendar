@@ -22,7 +22,7 @@ export function whenText(o: Occurrence, hour12: boolean): { date: string; time: 
   return { date: `${o.start.format("ddd, MMM D")} – ${o.end.format("ddd, MMM D, YYYY")}`, time: `${timeLabel(o.start, hour12)} – ${timeLabel(o.end, hour12)}` };
 }
 
-export function EventDetail({ occ, hour12, onEdit, onDelete, onClose, variant }: { occ: Occurrence; hour12: boolean; onEdit(r: CrudRecord): void; onDelete(r: CrudRecord): void; onClose?(): void; variant: "popover" | "panel" }) {
+export function EventDetail({ occ, hour12, onEdit, onDelete, onClose, variant }: { occ: Occurrence; hour12: boolean; onEdit(r: CrudRecord): void; onDelete(r: CrudRecord): void; onClose?(): void; variant: "popover" | "panel" | "sheet" }) {
   const r = occ.record as CrudRecord;
   const when = whenText(occ, hour12);
   const reminder = reminderText(r.reminder);

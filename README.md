@@ -6,6 +6,12 @@ edit and delete; drag to move and drag the bottom edge to resize (week, day); re
 export (ical.js); a 12h / 24h setting; reminders through the OS's notices while the app runs. Light and dark follow the
 OS theme (`os_theme` through `followOsTheme`), or the browser's outside the OS.
 
+On a phone (BattalionOS Android, or any window under 600px wide) the app draws its phone screen (CAL-PHONE-1): Month (a
+compact grid with event dots and the picked day's list; swipe for the next month), Day and Agenda tabs, a round add button,
+events in a bottom sheet and full-screen forms. The package carries the `android-aarch64` platform; the page is the same
+everywhere and `src/layout.ts` picks the screen. To bring PC events over: Export .ics on the PC, Import .ics (or open the
+file with Calendar) on the phone; live sync is an OS gap (GAPS.md #13).
+
     pnpm install
     pnpm test && pnpm typecheck
     pnpm dev        # a browser, on the SDK's local backend (events kept in its app store, i.e. localStorage)
@@ -22,6 +28,8 @@ Where things are:
 | `src/ext/reminders.ts` | Reminder timers while the app is open. |
 | `src/calendar.ts` | The calendar's own rules: the `events` definition (`events.collection.json`), the mapping, what a save tidies, the sample month. |
 | `src/App.tsx`, `src/ui/` | The app: navigation, popover, dialogs (the SDK's CreateView / EditView / DeleteView), menu, notices. |
+| `src/useCalendar.ts` | The one owner of the calendar's state and actions; both screens read it. |
+| `src/CalendarScreen.tsx`, `src/CalendarScreen.phone.tsx`, `src/layout.ts` | The desktop screen, its phone sibling (`src/ui/PhoneMonth.tsx`, `src/ui/Sheet.tsx`, `src/phone.css`), and the one place that picks between them. |
 
 Storage: under the OS, `fsStore` (shared `Collections/events`, one JSON file per event, the definition kept beside them).
 In a plain browser, `appStore` (the local backend keeps its files only in memory, its app store in localStorage).

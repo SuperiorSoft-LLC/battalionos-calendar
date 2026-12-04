@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* CAL-PHONE-1: the phone screen (CalendarScreen.phone.tsx). Everything is scoped under .cal-phone and uses the grid's --cv-* tokens,
+   so light and dark follow the OS like the desktop screen. Touch targets are at least 44px; the bottom keeps clear of the
+   gesture bar (safe-area insets). */
+.cal-phone { --cp-pad: 12px; --cp-touch: 44px; height: 100%; overflow: hidden; }
+
+/* Top bar: < title > ... Today ⋯ */
+.cp-bar { display: flex; align-items: center; gap: 2px; padding: calc(8px + env(safe-area-inset-top)) var(--cp-pad) 6px; }
+.cp-step.cv-iconbtn { width: var(--cp-touch); height: var(--cp-touch); }
+.cp-title { margin: 0; min-width: 0; font-size: 18px; line-height: 26px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-bar-gap { flex: 1; }
+.cp-today.cv-btn { height: 36px; padding: 0 12px; margin-right: 2px; }
+.cp-today-on.cv-btn { color: var(--cv-fg-4); box-shadow: none; }
+.cal-phone .cal-more.cv-iconbtn { width: var(--cp-touch); height: var(--cp-touch); }
+
+/* View tabs: one segmented control the width of the screen. */
+.cp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 var(--cp-pad) 8px; padding: 4px; border-radius: 10px; background: var(--cv-bg-hover); }
+.cp-tab { height: 36px; border: 0; border-radius: 7px; background: transparent; font-weight: 600; color: var(--cv-fg-3); cursor: pointer; }
+.cp-tab-on { background: var(--cv-bg); color: var(--cv-fg); box-shadow: var(--cv-shadow-sm); }
+
+.cp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.cp-body > .cv-body { min-height: 60vh; }
+.cal-phone .cv-agenda { padding: 0 var(--cp-pad) 16px; overflow: visible; }
+.cal-phone .cv-ag-item { min-height: var(--cp-touch); }
+.cal-phone { --cv-gutter: 52px; }
+
+/* Month: seven equal columns; each day a touch target with its number and dots. */
+.cp-month { padding: 0 calc(var(--cp-pad) - 4px); touch-action: pan-y; user-select: none; }
+.cp-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
+.cp-dow { padding: 4px 0; text-align: center; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--cv-fg-4); }
+.cp-day { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 48px; padding: 4px 0 6px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.cp-num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cp-out .cp-num { color: var(--cv-fg-5); }
+.cp-is-today .cp-num { color: var(--cv-brand-text); font-weight: 700; }
+.cp-sel .cp-num { background: var(--cv-brand); color: var(--cv-on-brand); font-weight: 700; }
+.cp-dots { display: flex; gap: 3px; height: 6px; }
+.cp-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-sub); }
+
+/* The picked day's events. */
+.cp-daylist { margin: 10px var(--cp-pad) 0; padding-top: 10px; border-top: 1px solid var(--cv-border); }
+.cp-daylist-title { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--cv-fg-3); }
+.cp-daylist-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--cv-fg-3); }
+.cp-daylist-empty p { margin: 0; }
+.cp-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-row { display: flex; align-items: stretch; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px 8px 0; border: 1px solid var(--c-bd); border-radius: 12px; background: var(--c-bg); text-align: left; cursor: pointer; overflow: hidden; }
+.cp-row-bar { flex: none; width: 4px; margin: -8px 0; background: var(--c-sub); }
+.cp-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.cp-row-title { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--c-fg); overflow-wrap: anywhere; }
+.cp-row-sub { font-size: 13px; line-height: 18px; color: var(--cv-fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-row-when { flex: none; align-self: center; text-align: right; font-size: 13px; line-height: 18px; color: var(--cv-fg-3); font-variant-numeric: tabular-nums; }
+.cp-past { opacity: 0.6; }
+
+/* The add button, above the gesture bar. */
+.cp-fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 0; border-radius: 18px; background: var(--cv-brand); color: var(--cv-on-brand); box-shadow: var(--cv-shadow-lg); cursor: pointer; }
+.cp-fab:active { background: var(--cv-brand-hover); }
+
+/* The event sheet. */
+.cp-scrim { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; background: rgba(10, 13, 18, 0.45); }
+.cp-sheet { width: 100%; max-height: 85%; overflow-y: auto; padding-bottom: env(safe-area-inset-bottom); background: var(--cv-bg); border-radius: 16px 16px 0 0; box-shadow: var(--cv-shadow-lg); }
+.cp-sheet-grip { display: block; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--cv-border-strong); }
+.cal-detail-sheet { padding: 12px 16px 20px 20px; }
+.cal-detail-sheet .cal-detail-actions .cv-iconbtn { width: var(--cp-touch); height: var(--cp-touch); }
+.cal-detail-sheet .cal-detail-rows li { font-size: 15px; line-height: 22px; }
+
+/* Forms fill the screen; one column; inputs big enough for a finger and 16px (no zoom on focus). */
+.cal-phone .cal-scrim { padding: 0; align-items: stretch; backdrop-filter: none; }
+.cal-phone .cal-modal { max-width: none !important; height: 100%; border: 0; border-radius: 0; overflow-y: auto; }
+.cal-phone .cal-modal-head { position: sticky; top: 0; z-index: 1; padding: calc(12px + env(safe-area-inset-top)) 8px 8px 16px; background: var(--cv-bg); }
+.cal-phone .cal-modal-head .cv-iconbtn { width: var(--cp-touch); height: var(--cp-touch); }
+.cal-phone .cal-modal-body { padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); }
+.cal-phone .cal-modal .bcrud-create, .cal-phone .cal-modal .bcrud-edit { grid-template-columns: minmax(0, 1fr); }
+.cal-phone .cal-modal .bcrud-input { height: var(--cp-touch); font-size: 16px; }
+.cal-phone .cal-modal textarea.bcrud-input { height: auto; }
+.cal-phone .cal-modal .bcrud-button { height: var(--cp-touch); flex: 1; }
+.cal-phone .cal-modal .bcrud-check { width: 22px; height: 22px; }
+
+/* Notices sit above the add button; the empty notice fits the width. */
+.cal-phone .cal-toasts { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); align-items: stretch; }
+.cal-phone .cal-empty { margin: 0 var(--cp-pad) 8px; }
+.cal-phone .cal-empty-actions { width: 100%; }
+.cal-phone .cal-empty-actions .cv-btn { flex: 1; height: var(--cp-touch); justify-content: center; }
+.cal-phone .cal-banner { margin: 0 var(--cp-pad) 8px; }
+.cal-phone .cv-menu { right: 0; min-width: 220px; }
+.cal-phone .cv-menu-item { min-height: var(--cp-touch); }

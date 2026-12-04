@@ -8,6 +8,7 @@ import { App } from "./App";
 import "./fonts.css";
 import "./ext/calendar-view/calendar-view.css";
 import "./styles.css";
+import "./phone.css";
 
 // Under the OS: the OS's files and theme. In a plain browser (`pnpm dev`): the SDK's local backend, kept in localStorage.
 followOsTheme();
