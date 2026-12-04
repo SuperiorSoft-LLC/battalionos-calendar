@@ -7,6 +7,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { App } from "../src/App";
+import { osHasFiles } from "../src/calendar";
 import { layoutFor, PHONE_MAX_WIDTH } from "../src/layout";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -164,5 +165,15 @@ describe("calendar on a phone", () => {
     await swipe(100, 160, 50, 300);
     await settle();
     expect($(".cp-title")!.textContent).toBe("December 2026");
+  });
+});
+
+describe("osHasFiles", () => {
+  it("an OS that answers 'not available' to file calls (the phone OS) has none; any other answer means it has them", async () => {
+    const answer = (fn: () => unknown) => (cmd: string) => (expect(cmd).toBe("os_fs_stat"), Promise.resolve().then(fn));
+    expect(await osHasFiles(answer(() => ({ kind: "dir" })))).toBe(true);
+    expect(await osHasFiles(answer(() => { throw new Error("file calls are not available on this device yet"); }))).toBe(false);
+    expect(await osHasFiles(answer(() => { throw Object.assign(new Error("refused"), { code: "not_available" }); }))).toBe(false);
+    expect(await osHasFiles(answer(() => { throw Object.assign(new Error("no such folder"), { code: "not_found" }); }))).toBe(true);
   });
 });

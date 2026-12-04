@@ -125,7 +125,9 @@ export function useCalendar({ bos, settings, fixedNow }: CalendarProps) {
   useEffect(() => () => sched.stop(), [sched]);
   useEffect(() => sched.plan(records as AnyRecord[]), [sched, records]);
 
-  // .ics in and out.
+  // .ics in and out. Through the OS files when the events are there (the desktop); else the page's own file input and a
+  // download (the phone OS has no file calls yet: GAPS.md #15).
+  const onFiles = store.where.startsWith("files:");
   const fileInput = useRef<HTMLInputElement>(null);
   const importText = async (text: string, name: string) => {
     try {
@@ -150,7 +152,7 @@ export function useCalendar({ bos, settings, fixedNow }: CalendarProps) {
     }
   };
   const importIcs = async () => {
-    if (bos?.backend === "os") {
+    if (bos?.backend === "os" && onFiles) {
       try {
         const path = await bos.pickFile("Import a calendar (.ics)");
         if (path) await importText(await bos.fs.readText(path), path.split("/").pop() ?? path);
@@ -165,7 +167,7 @@ export function useCalendar({ bos, settings, fixedNow }: CalendarProps) {
     const { toIcs } = await import("./ext/ics");
     const text = toIcs(records as AnyRecord[], ICS_MAP);
     const name = `calendar-${dayjs().format("YYYY-MM-DD")}.ics`;
-    if (bos?.backend === "os") {
+    if (bos?.backend === "os" && onFiles) {
       try {
         await bos.fs.mkdir("Calendar").catch(() => {});
         await bos.fs.writeText(`Calendar/${name}`, text, { overwrite: true });

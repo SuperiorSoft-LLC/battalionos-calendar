@@ -8,7 +8,7 @@ import type { Bos } from "@battalionos/app-api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Calendar } from "./CalendarScreen";
 import { CalendarPhone } from "./CalendarScreen.phone";
-import { events, keepDefinition, makeStore, seedIfEmpty } from "./calendar";
+import { events, keepDefinition, makeStore, osHasFiles, seedIfEmpty } from "./calendar";
 import { icons } from "./ext/calendar-view";
 import { EXT_KINDS } from "./ext/kinds";
 import { useLayout } from "./layout";
@@ -26,7 +26,10 @@ const defaultHour12 = () => {
 };
 
 export function App({ bos }: { bos: Bos | undefined }) {
-  const store = useMemo(() => makeStore(bos ? (c, a) => bos.call(c, a) : undefined, bos ? (fn) => bos.onEvent(fn) : undefined, bos?.backend === "os" ? "files" : "app"), [bos]);
+  // Where the events live: the shared files under the OS (Collections/events), else the app's own store. CAL-PHONE-1: an OS
+  // that serves no file calls to pages (the phone OS today) gets the app store too; decided once, before the store opens.
+  const [where, setWhere] = useState<"files" | "app">();
+  const store = useMemo(() => where && makeStore(bos ? (c, a) => bos.call(c, a) : undefined, bos ? (fn) => bos.onEvent(fn) : undefined, where), [bos, where]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string>();
   const [settings, setSettings] = useState<Settings>({ hour12: defaultHour12() });
@@ -38,7 +41,20 @@ export function App({ bos }: { bos: Bos | undefined }) {
   useEffect(() => {
     let live = true;
     (async () => {
-      if (bos?.backend === "os") await keepDefinition((c, a) => bos.call(c, a));
+      const call = bos ? (c: string, a?: Record<string, unknown>) => bos.call(c, a) : undefined;
+      const files = !!call && bos?.backend === "os" && (await osHasFiles(call));
+      if (files) await keepDefinition(call);
+      if (live) setWhere(files ? "files" : "app");
+    })().catch((e: Error) => live && setFailed(e.message));
+    return () => {
+      live = false;
+    };
+  }, [bos]);
+
+  useEffect(() => {
+    if (!store) return;
+    let live = true;
+    (async () => {
       if (demo) await seedIfEmpty(store, fixedNow);
       const saved = await bos?.store.get<Partial<Settings>>(SETTINGS_KEY).catch(() => undefined);
       if (!live) return;
@@ -59,7 +75,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
   );
 
   if (failed) return <div className="cal-state" role="alert"><icons.CalendarIcon size={28} /><p>The calendar could not open: {failed}</p></div>;
-  if (!ready) return <div className="cal-state" aria-busy="true"><span className="cal-spinner" aria-hidden="true" /><p>Loading your calendar…</p></div>;
+  if (!ready || !store) return <div className="cal-state" aria-busy="true"><span className="cal-spinner" aria-hidden="true" /><p>Loading your calendar…</p></div>;
   const Screen = layout === "phone" ? CalendarPhone : Calendar;
   return (
     <CollectionProvider collection={events} store={store} kinds={EXT_KINDS}>

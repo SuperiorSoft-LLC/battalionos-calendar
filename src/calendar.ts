@@ -51,6 +51,21 @@ export function makeStore(os: OsCall | undefined, onEvent: OsEvents | undefined,
   return withOrder(base, events, { pairs: [["start", "end"]], beforeWrite: tidy });
 }
 
+/**
+ * CAL-PHONE-1: whether the OS serves file calls to this page. The phone OS has none yet (it answers "not available": GAPS.md
+ * #15); the events are then kept in the app's own store instead of the shared `Collections/events`. Any other answer (a
+ * refusal of the path, a missing folder) means the calls are there.
+ */
+export async function osHasFiles(os: OsCall): Promise<boolean> {
+  try {
+    await os("os_fs_stat", {});
+    return true;
+  } catch (e) {
+    const err = e as { code?: string; message?: string } | undefined;
+    return !(err?.code === "not_available" || /not available/i.test(String(err?.message ?? e)));
+  }
+}
+
 export async function keepDefinition(os: OsCall): Promise<void> {
   await writeDefinitionIfMissing(os, events).catch(() => false);
 }
