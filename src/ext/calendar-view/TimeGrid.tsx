@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The week and day grids: N day columns over 24 hours. Timed showings are blocks (columnLayout); whole-day and
 // overnight ones sit in a band above (laneLayout). A click on an empty spot makes a record there; a block is dragged
 // to move it (to another day too) and its bottom edge to change its end, with the pointer (mouse, pen or touch),

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // One event, read: title, when, repeat, reminder, place and notes, with Edit and Delete. Drawn in the popover and in
 // the day view's side panel.
 import type { CrudRecord } from "@battalion/crud";

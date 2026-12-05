@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The bar above the grid: a date tile, the month and year with the week number, the range, then prev / Today / next,
 // the view picker and the main action. Every word an app may want to change is a prop.
 import type { Dayjs } from "dayjs";

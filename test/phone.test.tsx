@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // CAL-PHONE-1: the phone screen. The layout rule, then the app under an Android user agent on a memory store with a fixed
 // clock: it starts empty, the month grid with dots and the picked day's list, the add button and the full-screen form, the
 // event sheet with edit and delete, the Day and Agenda tabs (a week link shows the day), and a swipe to the next month.

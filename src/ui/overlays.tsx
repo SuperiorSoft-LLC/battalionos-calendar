@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The app's three overlays: a modal dialog (forms), a popover next to what was clicked (an event's detail) and a stack
 // of short notices. Each closes on Escape, keeps focus inside while open and gives it back on close.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";

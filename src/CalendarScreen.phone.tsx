@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // CAL-PHONE-1: the phone screen, the sibling of CalendarScreen.tsx. Same state (useCalendar.ts), drawn for a finger: a top bar with
 // the period, Today and the options; Month (a compact grid and the picked day's list), Day (the time grid) and Agenda tabs;
 // a round add button; an event opens in a bottom sheet; the forms fill the screen. No week view (seven columns do not fit a

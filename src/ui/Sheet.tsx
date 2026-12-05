@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // A bottom sheet (CAL-PHONE-1): the phone's place for one event's detail, where the desktop uses a popover. A tap on the
 // scrim or Escape closes it; focus goes in and comes back like the app's other overlays.
 import { useEffect, useRef, type ReactNode } from "react";

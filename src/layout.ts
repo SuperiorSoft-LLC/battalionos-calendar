@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // CAL-PHONE-1: which screen the calendar draws, decided in this one place. The OS tells an app's page nothing about the
 // device (GAPS.md #12), so the rule is the OS shell's own fallback (phone.ts `layoutFor`): an Android or iPhone user agent is
 // a phone (a Fold folded or open too); and a desktop window narrower than PHONE_MAX_WIDTH gets the phone screen. The rest of the app holds no device checks: App picks `Calendar` or `CalendarPhone` from this and that is all.
