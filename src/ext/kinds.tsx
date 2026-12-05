@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // Field kinds registered through the SDK's own extension point (`kinds={...}`, `checksOf`, `rulesOf`), so the SDK is
 // used as it is (GAPS.md #2, #3, #4):
 //   datetime  a local date and time, kept as "YYYY-MM-DDTHH:mm" (the SDK's `date` is a day only)

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The calendar's own rules, kept out of @battalion/crud and out of the generic grid: the `events` definition, how the
 // grid reads an event (FIELDS), what a save tidies (an all-day event keeps whole days; a missing end gets one), the
 // .ics mapping, and the sample month a fresh install starts with.

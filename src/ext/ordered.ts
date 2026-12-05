@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // A store wrapper on @battalion/crud as it is: a pair of fields must be in order (the second not before the first), and
 // a `beforeWrite` hook may change values first. A refusal is a StoreError `invalid` naming the second field, so the
 // SDK's forms show it on that field. Candidate for the SDK as a collection rule (GAPS.md #5).

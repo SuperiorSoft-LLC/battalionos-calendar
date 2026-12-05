@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The parts both screens share (CAL-PHONE-1): the create / edit / delete dialogs (the SDK's forms in the app's Modal; on a
 // phone the Modal fills the screen by CSS), the "no events yet" notice, the options menu and the page's hidden .ics input.
 import { CreateView, DeleteView, EditView, type Values } from "@battalion/crud";

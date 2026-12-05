@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The app on a memory store with a fixed clock: the sample month, the four views, create from a day click (the SDK's
 // form, prefilled), the detail popover, edit and delete through the SDK, and the 24-hour setting.
 import { act } from "react";

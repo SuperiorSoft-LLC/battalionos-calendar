@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The agenda: the range as a list, one group per day that has something, and a mini month for picking a day.
 import type { Dayjs } from "dayjs";
 import { ChevronLeft, ChevronRight } from "./icons";

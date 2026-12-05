@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // iCalendar (.ics, RFC 5545) in and out for any records, through a field mapping, with ical.js (MIT). Times are kept
 // floating (no zone), as the records keep them; a file with zoned or UTC times is read in this machine's zone.
 // Whole-day records write DTEND as the day after the last day, as the RFC says, and read it back the same way.

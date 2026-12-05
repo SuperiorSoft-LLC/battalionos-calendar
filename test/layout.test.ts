@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MPL-2.0
 // The layout of overlapping showings: columns within a day, lanes across a row of days, "+N more".
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
