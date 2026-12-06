@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The month: one row per week, each day a cell (click to make a record that day). Showings sit in lanes across the row
 // (laneLayout): a span of days is one bar, a timed showing a chip with its time. Past `maxLanes` a day says "+N more".
 import type { Dayjs } from "dayjs";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The phone's month (CAL-PHONE-1): a compact grid of days, each with up to three coloured dots for what it holds; a tap picks
 // the day, a horizontal swipe changes the month. Below it the screen lists the picked day (DayList).
 import type { Dayjs } from "dayjs";

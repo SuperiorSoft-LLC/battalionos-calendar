@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // <CalendarView>: any records on a month, week, day or agenda grid. The app says which fields hold the start, end,
 // title, colour and repeat rule (FieldMap) and what a click, a slot or a drag does; the view keeps no records itself.
 import dayjs, { type Dayjs } from "dayjs";

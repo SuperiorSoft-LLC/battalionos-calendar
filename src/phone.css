@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MPL-2.0 */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* CAL-PHONE-1: the phone screen (CalendarScreen.phone.tsx). Everything is scoped under .cal-phone and uses the grid's --cv-* tokens,
    so light and dark follow the OS like the desktop screen. Touch targets are at least 44px; the bottom keeps clear of the
    gesture bar (safe-area insets). */

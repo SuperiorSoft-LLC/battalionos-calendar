@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // .ics out and back in: every sample event (timed, all-day, multi-day, repeating, reminders, notes) survives the round
 // trip; files from elsewhere (UTC / zoned times, DURATION, a date-only DTEND) read as expected.
 import { checkValues, checksOf, type CrudRecord } from "@battalion/crud";

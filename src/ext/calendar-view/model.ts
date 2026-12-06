@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The data side of the time grid: any records, read through a field mapping, become "occurrences" (one per showing of a
 // record in a range; a record with a repeat rule shows many times). Times are local wall-clock strings
 // ("YYYY-MM-DDTHH:mm", or a bare "YYYY-MM-DD"), never instants, so a 9:00 stays 9:00 whatever the zone.

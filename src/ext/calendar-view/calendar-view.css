@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MPL-2.0 */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* The grid's look. Every colour and size is a --cv-* token (light below, dark under the OS's dark theme or the
    browser's). Item colours are picked by data-color on a chip/block/row: gray, brand, blue, indigo, purple, pink,
    orange, yellow, green. The page root may carry data-bos-scheme (set by @battalion/crud's followOsTheme). */

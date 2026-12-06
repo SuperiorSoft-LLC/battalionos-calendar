@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Recurrence expansion and spans in the generic grid model (src/ext/calendar-view/model.ts).
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";

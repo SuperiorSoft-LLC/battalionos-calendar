@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Small line icons drawn for this module (24-unit box, round caps, currentColor). Decorative: aria-hidden.
 import type { ReactNode } from "react";
 

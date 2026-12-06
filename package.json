@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.3.0",
   "type": "module",
-  "license": "MPL-2.0",
+  "license": "Apache-2.0",
   "description": "A calendar app on @battalion/crud as it is (vendored), with a generic calendar grid and the missing pieces in src/ext.",
   "scripts": {
     "dev": "vite",

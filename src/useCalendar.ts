@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The calendar's state and actions, owned here once (CAL-PHONE-1). The desktop screen (CalendarScreen.tsx) and the phone screen
 // (CalendarScreen.phone.tsx) only read it and call it: the shown view and date, the open event, the open dialog, drag to move,
 // reminders, .ics in and out, files opened with the app, and the notices.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Reminders while the app is open: for every showing whose "minutes before" time falls inside the next window, a timer
 // calls `notify`. Each showing fires once per page (keys remembered); a reminder whose time passed less than
 // `graceMs` ago still fires (the app was just opened). When the app is closed nothing fires: GAPS.md #7.

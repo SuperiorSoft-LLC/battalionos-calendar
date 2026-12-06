@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // A generic time grid for any records (no app words inside): see CalendarView.tsx. Candidate for the SDK (GAPS.md #1).
 export * from "./model";
 export * from "./layout";

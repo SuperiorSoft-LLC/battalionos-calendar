@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // Where each showing goes. Two pure layouts, unit-tested (test/layout.test.ts):
 //   columnLayout  timed showings of one day: side by side when they overlap (a cluster shares its column count)
 //   laneLayout    showings across a row of days (a month week, the whole-day band): one lane per row, bars span days

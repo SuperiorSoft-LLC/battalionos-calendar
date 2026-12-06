@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // CAL-AGENT-1: the actions an agent may ask the calendar for, through the OS (app.json `actions`, `bos.onAction`). They write
 // through the calendar's own store (the same rules as the forms: end not before start, all-day tidy, field checks), so the
 // open calendar shows the change at once. The OS has already asked the person for every write (one approval per request).

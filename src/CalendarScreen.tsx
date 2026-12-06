@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The desktop screen: header, the four views, the mini month and detail panel beside the day view, the popover, drag to
 // move and the keyboard. The state is the model's (useCalendar.ts); the phone sibling is CalendarScreen.phone.tsx.
 import type { Dayjs } from "dayjs";

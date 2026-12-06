@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // CAL-AGENT-1: the actions an agent asks the calendar for through the OS: add (all or nothing), list a range, update, delete,
 // on the calendar's own store rules; and the OPEN calendar shows events an agent adds, without a reopen.

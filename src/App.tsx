@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MPL-2.0
+// SPDX-License-Identifier: Apache-2.0
 // The calendar app: the `events` collection (@battalion/crud) drawn by the generic grid (src/ext/calendar-view).
 // The SDK does the forms (create, edit), the delete confirm, the field checks and the storage. This file opens the store and
 // the settings, then draws one screen: the desktop one (CalendarScreen.tsx) or its phone sibling (CalendarScreen.phone.tsx), picked
