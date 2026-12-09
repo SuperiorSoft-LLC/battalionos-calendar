@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `pnpm build`: the app folder `dist-app/` = app.json + ui/ (the page), the layout a .bosapp holds (as battalionos-files).
 import react from "@vitejs/plugin-react";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
@@ -18,6 +18,10 @@ export default defineConfig({
         mkdirSync("dist-app", { recursive: true });
         copyFileSync("app.json", "dist-app/app.json");
         copyFileSync("icon.png", "dist-app/icon.png");
+        // Every collection definition app.json names goes in the package too (the OS seeds Collections/<slug>/ from it).
+        for (const c of Object.values(JSON.parse(readFileSync("app.json", "utf8")).collections ?? {}) as { definition?: string }[]) {
+          if (c.definition) copyFileSync(c.definition, `dist-app/${c.definition}`);
+        }
       },
     },
   ],
