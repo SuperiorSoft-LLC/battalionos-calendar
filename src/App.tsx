@@ -8,7 +8,7 @@ import type { Bos } from "@battalionos/app-api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Calendar } from "./CalendarScreen";
 import { CalendarPhone } from "./CalendarScreen.phone";
-import { events, keepDefinition, makeStore, osHasFiles, seedIfEmpty } from "./calendar";
+import { events, keepDefinition, makeStore, moveToPc, osHasFiles, pcReachable, pcRoot, seedIfEmpty, type Where } from "./calendar";
 import { icons } from "./ext/calendar-view";
 import { EXT_KINDS } from "./ext/kinds";
 import { useLayout } from "./layout";
@@ -28,7 +28,9 @@ const defaultHour12 = () => {
 export function App({ bos }: { bos: Bos | undefined }) {
   // Where the events live: the shared files under the OS (Collections/events), else the app's own store. CAL-PHONE-1: an OS
   // that serves no file calls to pages (the phone OS today) gets the app store too; decided once, before the store opens.
-  const [where, setWhere] = useState<"files" | "app">();
+  // CAL-SYNC-1: a phone paired with a PC uses the PC's files (one calendar on both); events kept on the phone before go there.
+  const [where, setWhere] = useState<Where>();
+  const [notice, setNotice] = useState<string>();
   const store = useMemo(() => where && makeStore(bos ? (c, a) => bos.call(c, a) : undefined, bos ? (fn) => bos.onEvent(fn) : undefined, where), [bos, where]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string>();
@@ -44,7 +46,18 @@ export function App({ bos }: { bos: Bos | undefined }) {
       const call = bos ? (c: string, a?: Record<string, unknown>) => bos.call(c, a) : undefined;
       const files = !!call && bos?.backend === "os" && (await osHasFiles(call));
       if (files) await keepDefinition(call);
-      if (live) setWhere(files ? "files" : "app");
+      // CAL-SYNC-1: no files here, but the OS offers a paired PC's: use them when the PC answers, else this phone's own store.
+      const pc = !files && call && bos?.backend === "os" ? await pcRoot(call) : undefined;
+      let at: Where = files ? "files" : "app";
+      if (pc && call) {
+        if (await pcReachable(call, pc)) {
+          await keepDefinition(call, pc.id);
+          const moved = await moveToPc(call, pc).catch(() => 0);
+          at = { pc };
+          if (live) setNotice(moved > 0 ? `${moved} event${moved === 1 ? "" : "s"} from this phone copied to ${pc.label}` : undefined);
+        } else if (live) setNotice(`${pc.label} cannot be reached: showing the events kept on this phone (they go to the PC when it is back)`);
+      }
+      if (live) setWhere(at);
     })().catch((e: Error) => live && setFailed(e.message));
     return () => {
       live = false;
@@ -79,7 +92,7 @@ export function App({ bos }: { bos: Bos | undefined }) {
   const Screen = layout === "phone" ? CalendarPhone : Calendar;
   return (
     <CollectionProvider collection={events} store={store} kinds={EXT_KINDS}>
-      <Screen bos={bos} settings={settings} onSettings={changeSettings} fixedNow={fixedNow} />
+      <Screen bos={bos} settings={settings} onSettings={changeSettings} fixedNow={fixedNow} notice={notice} live={where && typeof where === "object" ? "poll" : "watch"} />
     </CollectionProvider>
   );
 }

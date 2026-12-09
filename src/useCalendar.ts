@@ -2,7 +2,7 @@
 // The calendar's state and actions, owned here once (CAL-PHONE-1). The desktop screen (CalendarScreen.tsx) and the phone screen
 // (CalendarScreen.phone.tsx) only read it and call it: the shown view and date, the open event, the open dialog, drag to move,
 // reminders, .ics in and out, files opened with the app, and the notices.
-import { useCollection, type CrudRecord, type Values } from "@battalion/crud";
+import { useCollection, useLiveRecords, type CrudRecord, type Values } from "@battalion/crud";
 import type { Bos } from "@battalionos/app-api";
 import dayjs, { type Dayjs } from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -32,10 +32,31 @@ export interface CalendarProps {
   settings: Settings;
   onSettings(s: Settings): void;
   fixedNow?: Dayjs;
+  /** CAL-SYNC-1: a line shown once when the calendar opens (events copied to the PC, or the PC cannot be reached). */
+  notice?: string;
+  /** CAL-SYNC-1: how the list follows other devices' and apps' writes: the store's watch (this device's files), or reading it
+   *  again every PC_POLL_MS (the paired PC's files, which have no watch). */
+  live?: "watch" | "poll";
 }
 
-export function useCalendar({ bos, settings, fixedNow }: CalendarProps) {
+/** CAL-SYNC-1: how often the paired PC's events are read again while the calendar is open. */
+export const PC_POLL_MS = 15_000;
+
+export function useCalendar({ bos, settings, fixedNow, notice, live = "watch" }: CalendarProps) {
   const { records, store, reload, status, error, create } = useCollection();
+  // CAL-SYNC-1: follow writes made elsewhere (another app, an agent, the phone or the PC): this device's files are watched, the
+  // PC's are read again on a timer; and always when the calendar comes back to the front.
+  useLiveRecords(store, reload, { pollMs: live === "poll" ? PC_POLL_MS : 0 });
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const again = () => document.visibilityState === "visible" && void reload();
+    document.addEventListener("visibilitychange", again);
+    window.addEventListener("focus", again);
+    return () => {
+      document.removeEventListener("visibilitychange", again);
+      window.removeEventListener("focus", again);
+    };
+  }, [reload]);
   const now = useClock(fixedNow);
   const today = now.startOf("day");
   const init = useMemo(readHash, []);
@@ -46,6 +67,13 @@ export function useCalendar({ bos, settings, fixedNow }: CalendarProps) {
   const [selKey, setSelKey] = useState<string>();
   const [dialog, setDialog] = useState<Dialog>();
   const toasts = useToasts();
+  // CAL-SYNC-1: the line App.tsx has for the person (events copied to the PC, or the PC away), once.
+  const shown = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!notice || shown.current === notice) return;
+    shown.current = notice;
+    toasts.push({ text: notice });
+  }, [notice, toasts]);
   const dialogN = useRef(0);
   const { hour12 } = settings;
 
@@ -127,7 +155,8 @@ export function useCalendar({ bos, settings, fixedNow }: CalendarProps) {
 
   // .ics in and out. Through the OS files when the events are there (the desktop); else the page's own file input and a
   // download (the phone OS has no file calls yet: GAPS.md #15).
-  const onFiles = store.where.startsWith("files:");
+  // CAL-SYNC-1: the PC's files (`live` "poll") are not this device's: .ics in and out use the page's own input and a download.
+  const onFiles = store.where.startsWith("files:") && live !== "poll";
   const fileInput = useRef<HTMLInputElement>(null);
   const importText = async (text: string, name: string) => {
     try {

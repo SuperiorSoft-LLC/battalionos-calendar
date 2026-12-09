@@ -9,8 +9,10 @@ OS theme (`os_theme` through `followOsTheme`), or the browser's outside the OS.
 On a phone (BattalionOS Android, or any window under 600px wide) the app draws its phone screen (CAL-PHONE-1): Month (a
 compact grid with event dots and the picked day's list; swipe for the next month), Day and Agenda tabs, a round add button,
 events in a bottom sheet and full-screen forms. The package carries the `android-aarch64` platform; the page is the same
-everywhere and `src/layout.ts` picks the screen. To bring PC events over: Export .ics on the PC, Import .ics (or open the
-file with Calendar) on the phone; live sync is an OS gap (GAPS.md #13).
+everywhere and `src/layout.ts` picks the screen. On a phone paired with the PC (CAL-SYNC-1, needs a
+BattalionOS that serves the paired PC as a file root) the phone shows and edits the PC's own `Collections/events`, so both
+show one calendar; events kept on the phone before are copied to the PC once. Without it: Export .ics on the PC, Import
+.ics (or open the file with Calendar) on the phone (GAPS.md #13).
 
     pnpm install
     pnpm test && pnpm typecheck

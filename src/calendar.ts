@@ -3,7 +3,7 @@
 // grid reads an event (FIELDS), what a save tidies (an all-day event keeps whole days; a missing end gets one), the
 // .ics mapping, and the sample month a fresh install starts with.
 import {
-  appStore, BUILTIN_KINDS, checksOf, fsStore, memoryStore, parseCollection, rulesOf, writeDefinitionIfMissing,
+  appStore, BUILTIN_KINDS, checksOf, collectionDir, fsStore, memoryStore, parseCollection, refusalCode, rulesOf, writeDefinitionIfMissing,
   type Collection, type CrudRecord, type OsCall, type OsEvents, type RecordStore, type Values,
 } from "@battalion/crud";
 import dayjs, { type Dayjs } from "dayjs";
@@ -41,14 +41,94 @@ export function tidy(values: Values): Values {
   return v;
 }
 
+/** CAL-SYNC-1: where the events live. `files`: this device's OS files; `app`: the app's own store; a PC root: the paired PC's
+ * files (`Collections/events` on the PC), reached over the OS's pairing link. */
+export type Where = "files" | "app" | { pc: PcRoot };
+
+/** CAL-SYNC-1: a paired PC as the OS lists it among the file roots (`os_fs_roots`, kind `pc`). */
+export interface PcRoot {
+  id: string;
+  label: string;
+}
+
 /**
- * The store: under the OS, its files (shared `Collections/events`, any app or agent can read them); in a plain browser,
- * the app's own key-value store (the local backend keeps that in localStorage, but its files only in memory); with
- * nothing (tests), memory.
+ * The store: under the OS, its files (shared `Collections/events`, any app or agent can read them); on a phone paired with a
+ * PC, the PC's files (the same `Collections/events`, so both show one calendar); in a plain browser, the app's own key-value
+ * store (the local backend keeps that in localStorage, but its files only in memory); with nothing (tests), memory.
+ * The PC root has no watch: the list is read again (polling, and when the app comes back to the front).
  */
-export function makeStore(os: OsCall | undefined, onEvent: OsEvents | undefined, where: "files" | "app" = "files"): RecordStore {
-  const base = !os ? memoryStore(events, { checks }) : where === "files" ? fsStore(os, events, { checks, onEvent }) : appStore(os, events, { checks });
+export function makeStore(os: OsCall | undefined, onEvent: OsEvents | undefined, where: Where = "files"): RecordStore {
+  const base = !os
+    ? memoryStore(events, { checks })
+    : where === "files"
+      ? fsStore(os, events, { checks, onEvent })
+      : where === "app"
+        ? appStore(os, events, { checks })
+        : fsStore(os, events, { checks, fsRoot: where.pc.id });
   return withOrder(base, events, { pairs: [["start", "end"]], beforeWrite: tidy });
+}
+
+/**
+ * CAL-SYNC-1: the paired PC the OS offers as a file root (`os_fs_roots`, kind `pc`; the first one), or undefined: an OS without
+ * the root list or without a paired PC, or a refusal.
+ */
+export async function pcRoot(os: OsCall): Promise<PcRoot | undefined> {
+  try {
+    const list = (await os("os_fs_roots", {})) as { id?: unknown; label?: unknown; kind?: unknown }[] | undefined;
+    const r = Array.isArray(list) ? list.find((x) => x && x.kind === "pc" && typeof x.id === "string") : undefined;
+    return r ? { id: r.id as string, label: typeof r.label === "string" && r.label.trim() ? r.label : "your PC" } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** CAL-SYNC-1: whether the PC answers now (a stat of its root). A refusal other than "cannot reach" still means it answers. */
+export async function pcReachable(os: OsCall, pc: PcRoot): Promise<boolean> {
+  try {
+    await os("os_fs_stat", { root: pc.id, path: "" });
+    return true;
+  } catch (e) {
+    const code = refusalCode(e);
+    return !(code === "unreachable" || code === "unauthorized" || code === "timeout" || code === "no_root");
+  }
+}
+
+/** CAL-SYNC-1: the app store key that lists the events already copied to PC root `id` (so one deleted on the PC stays deleted). */
+export const movedKey = (id: string) => `moved-to/${id}`;
+
+/**
+ * CAL-SYNC-1: the events made on the phone while it kept them in its own store (before it could reach the PC, or while the PC
+ * was away) go to the PC's `Collections/events` once, with their own ids: a file already there is left as it is. Each copied id
+ * is remembered, so an event deleted later on the PC is not copied back. Nothing in the phone's own store is removed. Answers
+ * how many were copied.
+ */
+export async function moveToPc(os: OsCall, pc: PcRoot): Promise<number> {
+  const local = await appStore(os, events, { checks }).list();
+  if (local.records.length === 0) return 0;
+  const done = new Set(((await os("os_store_get", { key: movedKey(pc.id) }).catch(() => undefined)) as string[] | undefined) ?? []);
+  const todo = local.records.filter((r) => !done.has(r.id));
+  if (todo.length === 0) return 0;
+  const dir = `${collectionDir(events.slug)}/records`;
+  const parts = dir.split("/");
+  for (let i = 1; i <= parts.length; i++) {
+    try {
+      await os("os_fs_mkdir", { root: pc.id, path: parts.slice(0, i).join("/") });
+    } catch (e) {
+      if (refusalCode(e) !== "exists") throw e;
+    }
+  }
+  let n = 0;
+  for (const r of todo) {
+    try {
+      await os("os_fs_write", { root: pc.id, path: `${dir}/${r.id}.json`, data: JSON.stringify(r, null, 2) + "\n", overwrite: false });
+      n++;
+    } catch (e) {
+      if (refusalCode(e) !== "exists") throw e;
+    }
+    done.add(r.id);
+    await os("os_store_set", { key: movedKey(pc.id), value: [...done] });
+  }
+  return n;
 }
 
 /**
@@ -66,8 +146,8 @@ export async function osHasFiles(os: OsCall): Promise<boolean> {
   }
 }
 
-export async function keepDefinition(os: OsCall): Promise<void> {
-  await writeDefinitionIfMissing(os, events).catch(() => false);
+export async function keepDefinition(os: OsCall, fsRoot?: string): Promise<void> {
+  await writeDefinitionIfMissing(os, events, fsRoot ? { fsRoot } : {}).catch(() => false);
 }
 
 /** The values of a record's fields (for an update, which replaces them all). */
