@@ -17,6 +17,7 @@
     "events.delete": { "title": "Delete events", "write": true, "description": "{ids: [id]}" }
   },
   "fileTypes": [{ "label": "Calendar file", "extensions": ["ics"], "mime": ["text/calendar"] }],
+  "engines": { "battalionos": ">=0.2.20-dev.2" },
   "collections": {
     "events": { "title": "Calendar events", "access": "readwrite", "sync": true, "definition": "events.collection.json" }
   },
