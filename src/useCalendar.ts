@@ -2,7 +2,7 @@
 // The calendar's state and actions, owned here once (CAL-PHONE-1). The desktop screen (CalendarScreen.tsx) and the phone screen
 // (CalendarScreen.phone.tsx) only read it and call it: the shown view and date, the open event, the open dialog, drag to move,
 // reminders, .ics in and out, files opened with the app, and the notices.
-import { useCollection, type CrudRecord, type Values } from "@battalion/crud";
+import { useCollection, useLiveRecords, type CrudRecord, type Values } from "@battalion/crud";
 import type { Bos } from "@battalionos/app-api";
 import dayjs, { type Dayjs } from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -36,6 +36,9 @@ export interface CalendarProps {
 
 export function useCalendar({ bos, settings, fixedNow }: CalendarProps) {
   const { records, store, reload, status, error, create } = useCollection();
+  // GAPS.md #14 / COLL-SYNC-10: the store's watch (the OS's folder watch under the OS, polling where there is none) reloads the
+  // open view, so a change synced from the phone, or an agent's write, shows without reopening the calendar.
+  useLiveRecords(store, reload);
   const now = useClock(fixedNow);
   const today = now.startOf("day");
   const init = useMemo(readHash, []);
