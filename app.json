@@ -2,7 +2,7 @@
   "manifest": 1,
   "id": "battalion-calendar",
   "name": "Calendar",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "publisher": "SuperiorSoft LLC",
   "license": "Apache-2.0",
   "icon": "icon.png",
@@ -17,7 +17,7 @@
     "events.delete": { "title": "Delete events", "write": true, "description": "{ids: [id]}" }
   },
   "fileTypes": [{ "label": "Calendar file", "extensions": ["ics"], "mime": ["text/calendar"] }],
-  "engines": { "battalionos": ">=0.2.20-dev.2" },
+  "requires": [{ "api": "bos.collections", "version": "1.0.0" }],
   "collections": {
     "events": { "title": "Calendar events", "access": "readwrite", "sync": true, "definition": "events.collection.json" }
   },
